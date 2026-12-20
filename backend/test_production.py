@@ -162,6 +162,12 @@ def test_exchange_rate_outage_is_not_retried_per_product(monkeypatch):
     assert len(calls) == 1
 
 
+def test_warmup_needs_login():
+    assert client.post("/api/scans/warmup").status_code == 401
+    _, _, headers, _ = signup()
+    assert client.post("/api/scans/warmup", headers=headers).status_code == 204
+
+
 def test_tanning_does_not_lower_the_skin_score():
     base = {"Acne": 0.3, "Redness": 0.2}
     light, _ = ai_service.calculate_health_scores({**base, "Tanning": 0.0}, {})

@@ -49,6 +49,7 @@ async def _read_upload_bounded(upload: UploadFile, angle_key: str, max_bytes: in
 logger = logging.getLogger(__name__)
 from app.services.ai_service import (
     calculate_health_scores,
+    warm_up,
     analyze_multi_angle_scan,
     analyze_regional_findings,
     build_legacy_multi_angle_metadata,
@@ -415,6 +416,12 @@ async def create_scan_and_analyze(
         logger.exception("Scan processing failed for user_id=%s", current_user.id)
         detail = f"Scan processing failed: {exc}" if (DEBUG or ENVIRONMENT != "production") else "Scan processing failed due to an internal error."
         raise HTTPException(status_code=500, detail=detail) from exc
+
+@router.post("/warmup", status_code=status.HTTP_204_NO_CONTENT)
+def warm_up_analysis(current_user: User = Depends(get_current_user)):
+    """Called when the New Scan page opens, so the face model is ready by the time photos are sent."""
+    warm_up()
+
 
 @router.post("/mock", response_model=ScanDetailResponse)
 def create_mock_scan(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

@@ -28,8 +28,6 @@ DEPRECATED_GROQ_MODELS = {
 FALLBACK_MODELS = [
     "openai/gpt-oss-20b",
     "openai/gpt-oss-120b",
-    "llama-3.3-70b-versatile",
-    "llama-3.1-8b-instant",
 ]
 
 SYSTEM_PROMPT = """You are Dr.Derma, an intelligent, empathetic assistant specialized in dermatology, clinical skincare, haircare, and general wellness.

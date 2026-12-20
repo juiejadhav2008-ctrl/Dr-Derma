@@ -105,6 +105,7 @@ export const NewScanView: React.FC = () => {
   };
 
   useEffect(() => {
+    api.warmUpAnalysis();
     return () => {
       stopCameraStream();
       Object.values(capturedRef.current).forEach((item) => {

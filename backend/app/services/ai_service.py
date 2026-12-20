@@ -61,6 +61,11 @@ def _get_face_landmarker() -> Optional[Any]:
         return None
 
 
+def warm_up() -> None:
+    """Loads the face model ahead of the first scan, which is slow on a fresh server."""
+    _extract_face_landmarks(np.zeros((128, 128, 3), dtype=np.uint8))
+
+
 def _extract_face_landmarks(img_bgr: np.ndarray) -> Optional[List[Any]]:
     """Extracts 468+ facial landmarks using MediaPipe Solutions or Tasks FaceLandmarker."""
     if not HAS_MEDIAPIPE or img_bgr is None or img_bgr.size == 0:
@@ -560,11 +565,10 @@ def _filter_small_components(bool_mask: np.ndarray, min_area: int = 4) -> np.nda
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(raw)
     if num_labels <= 1:
         return np.zeros_like(raw)
-    out = np.zeros_like(raw)
-    for lbl in range(1, num_labels):
-        if stats[lbl, cv2.CC_STAT_AREA] >= min_area:
-            out[labels == lbl] = 255
-    return out
+    # One lookup for all components; looping over them is very slow on noisy photos
+    keep = np.where(stats[:, cv2.CC_STAT_AREA] >= min_area, 255, 0).astype(np.uint8)
+    keep[0] = 0  # label 0 is the background
+    return keep[labels]
 
 
 def _analyze_region_biomarkers(
@@ -904,12 +908,11 @@ def analyze_hair_cv(img: np.ndarray) -> Dict[str, Dict[str, Any]]:
     bright_spots = cv2.morphologyEx(bright_spots, cv2.MORPH_OPEN, kernel_scalp, iterations=1)
     candidate_flakes = cv2.bitwise_and(bright_spots, scalp_mask)
 
-    dandruff_mask = np.zeros_like(candidate_flakes)
-    num_lbls, lbls, stats, _ = cv2.connectedComponentsWithStats(candidate_flakes)
-    for lbl in range(1, num_lbls):
-        area = int(stats[lbl, cv2.CC_STAT_AREA])
-        if min_flake_area <= area <= max_flake_area:
-            dandruff_mask[lbls == lbl] = 255
+    _, lbls, stats, _ = cv2.connectedComponentsWithStats(candidate_flakes)
+    areas = stats[:, cv2.CC_STAT_AREA]
+    is_flake = np.where((areas >= min_flake_area) & (areas <= max_flake_area), 255, 0).astype(np.uint8)
+    is_flake[0] = 0  # label 0 is the background
+    dandruff_mask = is_flake[lbls]
 
     # 3. Oily scalp specular reflection
     lower_oil, upper_oil = np.array([0, 0, 225]), np.array([180, 30, 255])

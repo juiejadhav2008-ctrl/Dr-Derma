@@ -147,6 +147,11 @@ export const api = {
     return res.json();
   },
 
+  /** Lets the server load its face model early. Failure is harmless: the scan loads it instead. */
+  async warmUpAnalysis() {
+    await fetch(`${API_BASE}/scans/warmup`, { method: 'POST', headers: getAuthHeaders() }).catch(() => {});
+  },
+
   async createMockScan() {
     const res = await fetch(`${API_BASE}/scans/mock`, {
       method: 'POST',
