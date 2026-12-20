@@ -1,0 +1,20 @@
+# Direct dependencies. After editing, regenerate the pinned requirements.txt with:
+#   uv pip compile backend/requirements.in -o backend/requirements.txt --universal --python-version 3.12
+fastapi>=0.110.0
+uvicorn>=0.28.0
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.2
+pydantic>=2.6.0
+email-validator>=2.0.0
+python-multipart>=0.0.9
+bcrypt>=4.1.0
+python-jose>=3.3.0
+python-dotenv>=1.0.0
+# Pinned on purpose: 0.10.30 cannot load its face model on Windows, and 0.10.33+ needs
+# EGL/GLES system libraries that Vercel does not provide. Retest both before upgrading.
+mediapipe==0.10.31
+opencv-contrib-python-headless==4.11.0.86
+numpy>=2.0.2,<2.3
+Pillow>=10.0.0
+groq>=0.5.0
+requests>=2.31.0

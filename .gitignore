@@ -1,0 +1,99 @@
+# Environment secrets
+.env
+*.env.local
+
+# Databases, backups & private patient uploads (NEVER commit)
+dermavision.db
+*.db
+*.db-wal
+*.db-shm
+backend/uploads/
+backups/
+*.zip
+orphaned_uploads_audit.csv
+
+# Python cache & build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Node & Frontend dependencies & build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.npm
+
+# IDEs & System
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Temporary & Scratch
+scratch/
+*.log
+*.tmp
+temp/
+
+# Security and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Medical and patient data
+uploads/
+backend/uploads/
+static/uploads/
+patient_data/
+scans/
+
+# Model checkpoints and temporary files
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.h5
+
+# Logs and test artifacts
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+
+# Vercel
+.vercel/

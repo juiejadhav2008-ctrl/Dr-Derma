@@ -1,0 +1,25 @@
+# Exclude local environments, secrets, data, and archives from Docker build context
+.git/
+.venv/
+venv/
+env/
+.env
+*.env.local
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+scratch/
+backups/
+
+# Exclude large runtime data & client node_modules (mounted via volumes or built in stage)
+dermavision.db
+*.db
+*.db-wal
+*.db-shm
+backend/uploads/
+*.zip
+*.log
+orphaned_uploads_audit.csv
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,38 @@
+services:
+  dermavision_backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dermavision_ai_backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - dermavision_data:/app/data
+      - dermavision_uploads:/app/backend/uploads
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DEBUG=${DEBUG:-false}
+      - MEDIA_BACKEND=disk
+      - DATABASE_URL=sqlite:////app/data/dermavision.db
+    restart: unless-stopped
+
+  dermavision_frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_ORIGIN: ${VITE_API_ORIGIN:-}
+    container_name: dermavision_ai_frontend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      dermavision_backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dermavision_data:
+  dermavision_uploads:
