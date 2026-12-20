@@ -96,6 +96,18 @@ def _extract_face_landmarks(img_bgr: np.ndarray) -> Optional[List[Any]]:
     return None
 
 
+def has_visible_face(img_bgr: np.ndarray) -> bool:
+    """False only when the face model ran and found nobody. If it cannot load, scans are still allowed."""
+    if _MP_BACKEND == "tasks" and _get_face_landmarker() is None:
+        return True
+    if not HAS_MEDIAPIPE:
+        return True
+    if _extract_face_landmarks(img_bgr):
+        return True
+    # Dim or flat photos can need the same clean-up the analysis applies
+    return bool(_extract_face_landmarks(normalize_lighting(enhance_image_quality(img_bgr))))
+
+
 def enhance_image_quality(img: np.ndarray) -> np.ndarray:
     """Improve image quality before analysis with edge-preserving denoising and gentle CLAHE."""
     if img is None or img.size == 0:

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
+import { ChatText } from './ChatText';
 import { ChatMessage } from '../types';
 import { MessageSquare, X, Send, Bot, Sparkles, RefreshCw, User as UserIcon } from 'lucide-react';
 
@@ -122,7 +123,11 @@ export const ChatbotDrawer: React.FC = () => {
                       : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 rounded-tl-none'
                   }`}
                 >
-                  <div className="whitespace-pre-wrap">{m.content}</div>
+                  {m.role === 'user' ? (
+                    <div className="whitespace-pre-wrap break-words">{m.content}</div>
+                  ) : (
+                    <ChatText text={m.content} />
+                  )}
                   <div className={`text-[10px] mt-1.5 flex items-center justify-between ${m.role === 'user' ? 'text-white/70' : 'text-slate-400'}`}>
                     <span>{m.timestamp}</span>
                     {m.source && (

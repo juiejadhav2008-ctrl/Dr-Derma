@@ -55,7 +55,8 @@ SKIN_PRODUCTS = {
     ],
     "hair": [
         {"name": "Nizoral Anti-Dandruff Shampoo", "price": "$15.88", "rating": 4.6, "benefit": "Ketoconazole scalp care"},
-        {"name": "Rogaine Minoxidil 5%", "price": "$47.99", "rating": 4.4, "benefit": "Clinically proven hair regrowth"},
+        # Deliberately not a medicine: this is the default for people with no detected hair problem
+        {"name": "Any mild, fragrance-free shampoo", "benefit": "Gentle scalp cleansing"},
     ],
 }
 

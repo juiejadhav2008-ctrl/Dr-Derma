@@ -168,6 +168,29 @@ def test_warmup_needs_login():
     assert client.post("/api/scans/warmup", headers=headers).status_code == 204
 
 
+def test_photo_without_a_face_is_refused_and_leaves_nothing_behind():
+    import cv2
+    import numpy as np
+
+    _, _, headers, _ = signup()
+    skin_coloured_wall = np.full((720, 540, 3), (138, 164, 202), np.uint8)
+    noise = np.random.default_rng(0).integers(0, 255, (720, 540, 3), dtype=np.uint8)
+    for picture in (skin_coloured_wall, noise):
+        photo = cv2.imencode(".jpg", picture)[1].tobytes()
+        res = client.post("/api/scans/analyze", headers=headers, files={"front": ("a.jpg", photo, "image/jpeg")})
+        assert res.status_code == 422 and "No face" in res.json()["detail"]
+    assert client.get("/api/scans", headers=headers).json() == []
+    face = (BACKEND / "test_assets" / "face.jpg").read_bytes()
+    res = client.post("/api/scans/analyze", headers=headers, files={"front": ("a.jpg", face, "image/jpeg")})
+    assert res.status_code == 200
+
+
+def test_routine_never_suggests_hair_loss_medicine_by_default():
+    _, _, headers, _ = signup()
+    routine = client.get("/api/recommendations/routine", headers=headers).text
+    assert "minoxidil" not in routine.lower()
+
+
 def test_tanning_does_not_lower_the_skin_score():
     base = {"Acne": 0.3, "Redness": 0.2}
     light, _ = ai_service.calculate_health_scores({**base, "Tanning": 0.0}, {})

@@ -1,8 +1,7 @@
 """
 Comprehensive End-to-End Test Suite for Dr.Derma AI (FastAPI + React Decoupled Architecture)
 Runs against an isolated temporary SQLite database so dermavision.db is never modified.
-Set TEST_DATABASE_URL to run it against an empty throwaway Postgres database instead, and
-TEST_FACE_IMAGE to a portrait photo to also check face landmark detection.
+Set TEST_DATABASE_URL to run it against an empty throwaway Postgres database instead.
 Tests authentication, database operations, protected media access, MediaPipe FaceLandmarker,
 CV analysis, recommendations, routine generation, chatbot (with fallback), and clinical reports.
 """
@@ -111,19 +110,11 @@ def run_tests():
 
         # 6. Test Actual Image Upload, MediaPipe Landmarks & Protected Media Access
         assert HAS_MEDIAPIPE, "MediaPipe should be available in .venv"
-        sample_face = os.getenv("TEST_FACE_IMAGE")
-        if sample_face:
-            real_face = cv2.imread(sample_face)
-            lms = _extract_face_landmarks(real_face)
-            assert lms is not None and len(lms) >= 468, "MediaPipe landmark detection failed on real face image"
-            img_bytes = cv2.imencode(".jpg", real_face)[1].tobytes()
-            print(f"OK 6a. Face landmarks detected: {len(lms)}")
-        else:
-            test_img = np.zeros((480, 640, 3), dtype=np.uint8)
-            test_img[:] = (210, 225, 235)
-            cv2.circle(test_img, (320, 240), 25, (0, 0, 255), -1)
-            _, buffer = cv2.imencode(".jpg", test_img)
-            img_bytes = buffer.tobytes()
+        real_face = cv2.imread(str(backend_dir / "test_assets" / "face.jpg"))
+        lms = _extract_face_landmarks(real_face)
+        assert lms is not None and len(lms) >= 468, "MediaPipe landmark detection failed on real face image"
+        img_bytes = cv2.imencode(".jpg", real_face)[1].tobytes()
+        print(f"OK 6a. Face landmarks detected: {len(lms)}")
 
         files = {
             "front": ("front.jpg", img_bytes, "image/jpeg"),

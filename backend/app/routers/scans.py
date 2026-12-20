@@ -49,6 +49,7 @@ async def _read_upload_bounded(upload: UploadFile, angle_key: str, max_bytes: in
 logger = logging.getLogger(__name__)
 from app.services.ai_service import (
     calculate_health_scores,
+    has_visible_face,
     warm_up,
     analyze_multi_angle_scan,
     analyze_regional_findings,
@@ -364,6 +365,11 @@ async def create_scan_and_analyze(
         front_img = load_cv2_image_from_path(front_url)
         if front_img is None:
             raise HTTPException(status_code=400, detail="Could not decode front image for analysis.")
+        if not has_visible_face(front_img):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="No face was found in the Front Face photo. Please retake it facing the camera, in good light, with your face filling most of the frame.",
+            )
 
         images_bundle = {
             "front": front_img,

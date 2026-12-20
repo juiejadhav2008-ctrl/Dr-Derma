@@ -121,6 +121,14 @@ export const AnalysisView: React.FC = () => {
         </div>
       </div>
 
+      <div role="note" className="rounded-2xl px-5 py-3.5 border border-sky-200 dark:border-sky-800/60 bg-sky-50/80 dark:bg-sky-950/30 text-xs leading-relaxed text-sky-900 dark:text-sky-100">
+        <span className="font-bold">These are estimates, not a diagnosis. </span>
+        {activeScan.is_trained_ml
+          ? 'An AI model made them from your photos.'
+          : 'They come from rule-based image processing, not a trained medical AI model, and their accuracy has not been measured.'}{' '}
+        Lighting, makeup and camera quality can change them. Please see a dermatologist about any concern.
+      </div>
+
       {/* Missing Media Banner (when archived scan media files are missing on disk) */}
       {activeScan.media_unavailable_message && (
         <div className="rounded-2xl px-5 py-3.5 border border-amber-200 dark:border-amber-800/60 bg-amber-50/80 dark:bg-amber-950/30 flex items-start space-x-3 shadow-sm">
