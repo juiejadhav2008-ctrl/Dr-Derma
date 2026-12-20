@@ -1,0 +1,21 @@
+# Never upload secrets, databases, patient photos or local build output
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.zip
+*.pem
+*.key
+uploads
+backend/uploads
+backups
+.git
+.venv
+venv
+node_modules
+frontend/dist
+__pycache__
+.pytest_cache
+.playwright-mcp
