@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 import numpy as np
 import cv2
 from datetime import datetime
@@ -60,6 +61,22 @@ from app.ml.labels import REMOVED_SKIN_CLASSES, REMOVED_HAIR_CLASSES
 from app.services.recommendation_service import generate_recommendations_for_scan, enrich_recommendation_products
 
 router = APIRouter(prefix="/api/scans", tags=["Scans & Diagnostics"])
+
+class _StepTimer:
+    """Collects how long each part of a scan takes, so slow scans can be explained from the logs."""
+
+    def __init__(self) -> None:
+        self._last = time.perf_counter()
+        self._steps: List[str] = []
+
+    def mark(self, step: str) -> None:
+        now = time.perf_counter()
+        self._steps.append(f"{step}={now - self._last:.2f}s")
+        self._last = now
+
+    def log(self, scan_id: int) -> None:
+        logger.info("Scan %s timing: %s", scan_id, " ".join(self._steps))
+
 
 def _resolve_media_ref(val: Optional[str], key: str, media_status: Dict[str, str], missing_media: List[str], available: Set[str]) -> Optional[str]:
     """Checks availability of stored media without altering the DB; omits missing URLs to prevent 404s."""
@@ -302,6 +319,7 @@ async def create_scan_and_analyze(
     Associates stored files with patient_id and scan_id to prevent cross-patient/cross-scan mixing.
     Preserves full compatibility with existing single-image (front-only) scans and unchanged ML predictors.
     """
+    timer = _StepTimer()
     effective_left = left_profile if left_profile is not None else left
     effective_right = right_profile if right_profile is not None else right
 
@@ -326,6 +344,7 @@ async def create_scan_and_analyze(
                 detail=f"Invalid '{angle_key}' image: {exc}",
             )
 
+    timer.mark("read_photos")
     saved_urls: List[str] = []
     try:
         # Flush Scan first to obtain unique scan_id so all 5 images are stored under patient_id + scan_id
@@ -356,6 +375,7 @@ async def create_scan_and_analyze(
             stored_paths[angle_key] = saved_url
             saved_urls.append(saved_url)
 
+        timer.mark("store_photos")
         front_url = stored_paths["front"]
         left_url = stored_paths["left_profile"]
         right_url = stored_paths["right_profile"]
@@ -379,11 +399,13 @@ async def create_scan_and_analyze(
             "top_scalp": load_cv2_image_from_path(scalp_url),
         }
 
+        timer.mark("load_photos")
         multi_result = analyze_multi_angle_scan(
             images_bundle,
             skin_fn=lambda img: skin_predictor.predict({"front": img}),
             hair_fn=lambda img: hair_predictor.predict({"top_scalp": img}),
         )
+        timer.mark("analyse")
         skin_metrics = multi_result["combined_skin_metrics"]
         bounding_boxes = multi_result["bounding_boxes"]
         heatmap_img = multi_result["heatmap_img"]
@@ -409,7 +431,11 @@ async def create_scan_and_analyze(
         _persist_analysis_records(db, scan, skin_metrics, bounding_boxes, heatmap_url, hair_metrics, current_user)
         db.commit()
         db.refresh(scan)
-        return format_scan_detail(scan)
+        timer.mark("save")
+        detail = format_scan_detail(scan)
+        timer.mark("build_response")
+        timer.log(scan.id)
+        return detail
     except HTTPException:
         db.rollback()
         for url in saved_urls:
