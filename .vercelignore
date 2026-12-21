@@ -19,3 +19,6 @@ frontend/dist
 __pycache__
 .pytest_cache
 .playwright-mcp
+
+# The Android app is not part of the website. Its folder also holds the app signing key.
+Mobile App
