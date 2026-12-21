@@ -1,0 +1,11 @@
+// Every C++ compiler needs several hundred MB. Without a limit, one starts per processor core
+// and a PC with 16 GB of memory or less can run out.
+def jobs = System.getenv('DRDERMA_COMPILE_JOBS') ?: '2'
+
+allprojects { project ->
+    project.pluginManager.withPlugin('com.android.base') {
+        project.android.defaultConfig.externalNativeBuild.cmake.arguments(
+            "-DCMAKE_JOB_POOLS=compile=${jobs}", '-DCMAKE_JOB_POOL_COMPILE=compile', '-DCMAKE_JOB_POOL_LINK=compile'
+        )
+    }
+}

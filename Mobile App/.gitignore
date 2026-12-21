@@ -1,0 +1,19 @@
+# Dependencies and generated files
+node_modules/
+.expo/
+/android/
+/ios/
+expo-env.d.ts
+*.tsbuildinfo
+
+# The signing key must never be published. Back it up somewhere safe instead.
+/signing/
+*.keystore
+*.jks
+
+# Installers are large and are rebuilt with tools/build-installer.ps1
+/installer/
+*.apk
+*.aab
+
+.env*
